@@ -23,7 +23,7 @@ last touched in 2021 and ships a configuration nobody should run today:
 | `ServerAlias *` (accepts any `Host:` header) | Explicit aliases only — keeps CUPS' DNS-rebinding protection |
 | Host `/var/run/dbus` mounted **read-write** | A private D-Bus inside the container, only when AirPrint is on. The container **refuses to start** if a host D-Bus is mounted |
 | One hard-coded USB device node (`/dev/bus/usb/003/009`) | The USB bus mapped read-only + a device rule, so the printer keeps working after it is power-cycled and renumbered |
-| Unmaintained | CUPS from Ubuntu 26.04, rebuilt when Ubuntu ships updates |
+| Template last changed in 2021 (its image, `ydkn/cups`, is still rebuilt weekly) | Template and image maintained together; CUPS from Ubuntu 26.04, rebuilt when Ubuntu ships updates |
 
 And beyond fixing those:
 
@@ -41,9 +41,18 @@ And beyond fixing those:
 
 ## Install
 
-### Unraid (Community Applications)
+### Unraid
 
-Search Community Applications for **cups** and pick the one from **cookiesncache**. Then:
+This image is **not in Community Applications**; you add its template by hand. In the Unraid
+terminal, download it to your user templates:
+
+```bash
+wget -O /boot/config/plugins/dockerMan/templates-user/my-docker-cups.xml \
+  https://raw.githubusercontent.com/cookiesncache/docker-cups/main/templates/cups.xml
+```
+
+Then go to **Docker** → **Add Container**, pick **docker-cups** under *User templates* in the
+**Template** list, and:
 
 1. Set **`CUPS_ADMIN_PASSWORD`** if you want to manage printers from your browser (the template
    pre-fills `CUPS_ADMIN_USER=printadmin`). Leave it empty to keep remote administration off; the
@@ -362,7 +371,7 @@ requires encryption.
 
 1. Note the old container's appdata path (usually `/mnt/user/appdata/cups`), then **stop and remove
    the old container**. Its appdata folder stays.
-2. Install this template. Point **`/config` at the old appdata folder** (or copy that folder's
+2. Install [this template](#unraid). Point **`/config` at the old appdata folder** (or copy that folder's
    contents to the new path first if you want to keep the original pristine).
 3. **Do not carry over** the old template's `/var/run/dbus` mapping (oddly labelled "USB mapping"
    there) — this container refuses to start with it — or its **Printer** device mapping

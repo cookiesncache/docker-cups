@@ -538,7 +538,12 @@ instead of an upstream image:
 - `upstream-watch.yml` (weekly + dispatch): reads OpenPrinting/cups' latest release tag and opens an
   issue `Upstream CUPS <tag> released` (once) with a checklist — check Ubuntu's package/USN status;
   the rebuild itself happens automatically when Ubuntu ships.
-- Dependabot: `github-actions` + `docker` (the base digest), weekly, cooldown as in openclaw.
+- Dependabot: `github-actions` (3-day cooldown) + `docker` (the base digest), weekly. Unlike openclaw,
+  no cooldown for `docker`: Dependabot cannot apply one to GHCR images (dependabot-core #16114), so a
+  base bump auto-merges as soon as `pr-smoke` passes.
+- **An open base-bump PR blocks the next one.** Dependabot matches on the tag, not the digest, so while
+  one is open it logs "Pull request #N already exists" and never proposes a newer digest. PR #15 sat
+  open from 2026-12-06 to 2026-12-25 that way, with every run green.
 
 ### Pinned build tooling
 
