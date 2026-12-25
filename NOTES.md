@@ -537,8 +537,12 @@ instead of an upstream image:
   turn unrelated PRs red (the lesson of openclaw PR #29).
 - `upstream-watch.yml` (daily + dispatch): reads OpenPrinting/cups' latest release tag and opens an
   issue `Upstream CUPS <tag> released` (once) with a checklist — check Ubuntu's package/USN status;
-  the rebuild itself happens automatically when Ubuntu ships. A second job opens one issue per
-  Dependabot PR that has been open for more than 3 days, because nothing else would say so.
+  the rebuild itself happens automatically when Ubuntu ships.
+- `dependabot-auto-merge.yml` and `dependabot-stale.yml` only call the shared workflows in
+  [docker-workflows](https://github.com/cookiesncache/docker-workflows), written for openclaw too; the
+  logic and its rationale live there. They follow that repository's `main`, so a change merged there
+  takes effect here with no commit in this repository. The first merges base bumps, the second keeps
+  one issue open while any Dependabot PR has been open for more than 3 days.
 - Dependabot: `github-actions` (3-day cooldown) + `docker` (the base digest), weekly. Unlike openclaw,
   no cooldown for `docker`: Dependabot cannot apply one to GHCR images (dependabot-core #16114), so a
   base bump auto-merges as soon as `pr-smoke` passes.
