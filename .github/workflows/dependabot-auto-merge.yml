@@ -7,7 +7,7 @@ name: dependabot-auto-merge
 # and this repository publishes container images that other people install. API calls
 # only. The PR's code is validated by ci.yml, which runs in the untrusted PR context
 # with a read-only token, and is a required status check on main.
-on: pull_request_target
+on: pull_request
 
 permissions:
   contents: write
