@@ -1,0 +1,17 @@
+name: dependabot-stale
+
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dependabot:
+    permissions:
+      issues: write
+      pull-requests: read
+    uses: cookiesncache/docker-workflows/.github/workflows/dependabot-stale.yml@main
+    with:
+      stale-days: 3
