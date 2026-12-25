@@ -535,9 +535,10 @@ instead of an upstream image:
   source `/usr/local/lib/docker-cups/common.sh` via `source-path=SCRIPTDIR` directives), check that
   `templates/cups.xml` is well-formed XML, build (never pushed), smoke. No floating inputs that could
   turn unrelated PRs red (the lesson of openclaw PR #29).
-- `upstream-watch.yml` (weekly + dispatch): reads OpenPrinting/cups' latest release tag and opens an
+- `upstream-watch.yml` (daily + dispatch): reads OpenPrinting/cups' latest release tag and opens an
   issue `Upstream CUPS <tag> released` (once) with a checklist — check Ubuntu's package/USN status;
-  the rebuild itself happens automatically when Ubuntu ships.
+  the rebuild itself happens automatically when Ubuntu ships. A second job opens one issue per
+  Dependabot PR that has been open for more than 3 days, because nothing else would say so.
 - Dependabot: `github-actions` (3-day cooldown) + `docker` (the base digest), weekly. Unlike openclaw,
   no cooldown for `docker`: Dependabot cannot apply one to GHCR images (dependabot-core #16114), so a
   base bump auto-merges as soon as `pr-smoke` passes.
