@@ -7,9 +7,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # Deliberate, not a restatement of a default: Dependabot has NO default cooldown - omit the
-    # block and updates arrive immediately. Cooldown applies to version updates only; security
-    # updates are exempt by design, which is what makes auto-merging them safe.
+    # Three days is also Dependabot's default since July 2026; it is spelled out so that a change of
+    # default cannot move it. Cooldown applies to version updates only; security updates are exempt.
     #
     # Three days, and no more, because SHA pinning is the real defence here and cooldown is only
     # backup. The tj-actions/changed-files compromise (CVE-2025-30066) ran ~15 hours before
@@ -29,15 +28,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # Three days is a measured ceiling, not a copy of the value above.
+    # No `cooldown` here, because it would do nothing: Dependabot has no trusted publication date for
+    # GHCR images, so it skips the cooldown and opens the PR at once, with a "Cooldown could not be
+    # applied" warning. The fix for dependabot-core #16114 covers Docker Hub only:
+    # https://github.com/dependabot/dependabot-core/issues/16114
     #
-    # Cooldown measures the age of the tag's CURRENT digest, so it must sit BELOW the upstream
-    # rebuild interval. Above it, the digest is never old enough to clear the window, no PR ever
-    # opens, and the pin silently freezes while the daily rebuilds keep baking a stale base.
-    #
-    # Measured 2026-08 for docker-openclaw from linuxserver/docker-baseimage-ubuntu releases
-    # ls64..ls82 (19 noble releases, 18 intervals): modal gap exactly 7.0 days, minimum 3.4 days,
-    # with occasional 14d and 22.9d outliers. resolute is rebuilt by the same LSIO pipeline; 3 clears
-    # the 3.4-day minimum with the little headroom there is. Re-measure on resolute before raising it.
-    cooldown:
-      default-days: 3
+    # If GHCR support ever arrives, Dependabot's default of 3 days starts to apply by itself. That
+    # suits this tag. Do not set more: a cooldown at or above the base's rebuild interval (about
+    # weekly) could leave every digest too young to propose, silently freezing the pin.
