@@ -1,6 +1,12 @@
 name: dependabot-auto-merge
 
-on: pull_request
+on:
+  pull_request:
+  # Releases base-image updates once they have waited. Before build.yml's cron, which then publishes
+  # them: a merge made with GITHUB_TOKEN does not trigger another workflow.
+  schedule:
+    - cron: '11 5 * * *'
+  workflow_dispatch:
 
 permissions: {}
 
@@ -11,5 +17,4 @@ jobs:
       pull-requests: write
     uses: cookiesncache/docker-workflows/.github/workflows/dependabot-auto-merge.yml@main
     with:
-      docker-soak-days: 0
-      require-dependabot-actor: false
+      docker-soak-image: linuxserver/baseimage-ubuntu

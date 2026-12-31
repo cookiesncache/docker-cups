@@ -516,8 +516,7 @@ instead of an upstream image:
   counts as "nothing published yet". Any other registry error (403, 5xx, timeout) is retried three
   times and then fails the run, because treating "could not read" as "no fingerprint" would publish
   an image identical but for `BUILD_DATE` under a new `-ls` tag — a phantom update on every install.
-  openclaw's gate still maps every error to "publish"; here it is the outlier that was fixed. A
-  first publish that GHCR answers with "denied" instead of "not found" needs one manual run with
+  A first publish that GHCR answers with "denied" instead of "not found" needs one manual run with
   `force=true` (which skips the comparison).
 - Stored as the OCI **index annotation** `io.cookiesncache.inputs` on the published index and
   compared on each **daily** run; publish only on change (push to `main` on build-input paths and
@@ -541,14 +540,19 @@ instead of an upstream image:
 - `dependabot-auto-merge.yml` and `dependabot-stale.yml` only call the shared workflows in
   [docker-workflows](https://github.com/cookiesncache/docker-workflows), written for openclaw too; the
   logic and its rationale live there. They follow that repository's `main`, so a change merged there
-  takes effect here with no commit in this repository. The first merges base bumps, the second keeps
-  one issue open while any Dependabot PR has been open for more than 3 days.
-- Dependabot: `github-actions` (3-day cooldown) + `docker` (the base digest), weekly. Unlike openclaw,
-  no cooldown for `docker`: Dependabot cannot apply one to GHCR images (dependabot-core #16114), so a
-  base bump auto-merges as soon as `pr-smoke` passes.
+  takes effect here with no commit in this repository. The first merges a base bump once `pr-smoke` has
+  passed and the bump has waited, the second keeps one issue open while any Dependabot PR has been open
+  too long. [How long both are](https://github.com/cookiesncache/docker-workflows#the-wait) is decided
+  there, for every image repository.
+- **What the wait does not hold back:** Ubuntu's packages. They come from the package fingerprint, not
+  from the base bump, and the build upgrades the base's own packages too. So a security fix in CUPS or
+  OpenSSL reaches the image with the next build check, whatever the base is doing.
+- Dependabot: `github-actions` (with a cooldown) + `docker` (the base digest), weekly. No cooldown for
+  `docker`, because Dependabot cannot apply one to GHCR images. The shared wait takes its place.
 - **An open base-bump PR blocks the next one.** Dependabot matches on the tag, not the digest, so while
   one is open it logs "Pull request #N already exists" and never proposes a newer digest. PR #15 sat
-  open from 2026-12-06 to 2026-12-25 that way, with every run green.
+  open from 2026-12-06 to 2026-12-25 that way, with every run green. A normal wait blocks it too, but
+  ends well before Dependabot's next weekly look.
 
 ### Pinned build tooling
 

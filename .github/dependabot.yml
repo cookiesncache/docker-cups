@@ -24,15 +24,19 @@ updates:
   # Ubuntu PACKAGE updates do not come through here at all: the daily build's package fingerprint
   # picks those up on its own. This only moves the base layer itself (s6-overlay, LSIO init, the
   # base's own userland, which the build also `apt-get upgrade`s).
+  #
+  # How long such a PR waits before it merges is not set here but in docker-workflows, for every image
+  # repository at once:
+  # https://github.com/cookiesncache/docker-workflows#the-wait
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
     # No `cooldown` here, because it would do nothing: Dependabot has no trusted publication date for
     # GHCR images, so it skips the cooldown and opens the PR at once, with a "Cooldown could not be
-    # applied" warning. The fix for dependabot-core #16114 covers Docker Hub only:
-    # https://github.com/dependabot/dependabot-core/issues/16114
+    # applied" warning. Only Docker Hub shows a date it accepts:
+    # https://github.com/dependabot/dependabot-core/blob/main/docker/README.md
     #
-    # If GHCR support ever arrives, Dependabot's default of 3 days starts to apply by itself. That
-    # suits this tag. Do not set more: a cooldown at or above the base's rebuild interval (about
+    # If GHCR support ever arrives, Dependabot's own default starts to apply by itself, on top of the
+    # wait. Do not set more: a cooldown at or above the base's rebuild interval (about
     # weekly) could leave every digest too young to propose, silently freezing the pin.
